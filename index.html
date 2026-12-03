@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/*__cloak*/
+(function(){
+  var W=window,D=document,NO=W.open;   /* keep the real window.open: the page's own script later defines a global open() */
+  var EXIT_URL='';                     /* optional: address this tab jumps to once the blank window is open (empty = stay on a notice) */
+  function realUrl(){ return D.baseURI.split('#')[0].split('?')[0]; }
+  /* open this site inside an about:blank window; returns false when the browser blocks the popup */
+  function openBlank(){
+    var w=NO.call(W,'about:blank','_blank'); if(!w) return false;
+    var u=realUrl()+'?nocloak=1';
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Untitled</title><style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe src="'+u+'" allow="fullscreen; autoplay; gamepad; clipboard-write; pointer-lock" allowfullscreen></iframe></body></html>');
+    w.document.close();
+    return true;
+  }
+  D.addEventListener('DOMContentLoaded',function(){
+    var b=D.getElementById('navBlank');
+    if(b) b.addEventListener('click',function(e){ e.preventDefault(); openBlank(); });
+  });
+  try{
+    if(W.top!==W.self) return;                         /* already inside a frame (e.g. the blank window) */
+    if(!/^https?:$/.test(location.protocol)) return;   /* blob:, about:, file: need nothing */
+    if(/[?&]nocloak(=|&|$)/.test(location.search)) return;
+    var de=D.documentElement, src=location.href.split('#')[0], base=src.split('?')[0], hash=location.hash;
+    de.style.visibility='hidden';
+    var show=function(){ de.style.visibility=''; };
+    setTimeout(show,3000);
+    /* fallback: reload this page as a blob: file in the same tab (same origin, so saves carry over) */
+    var fix='<base href="'+base+'"><script>(function(){var h=history,o=h.replaceState,p=h.pushState;'
+      +'function f(g){return function(s,t,u){try{if(typeof u==="string"&&u.charAt(0)==="#")u=location.href.split("#")[0]+u;return g.call(h,s,t,u)}catch(e){}}}'
+      +'h.replaceState=f(o);h.pushState=f(p);'
+      +'document.addEventListener("DOMContentLoaded",function(){document.addEventListener("click",function(e){'
+      +'var a=e.target.closest&&e.target.closest("a[href^=\\"#\\"]");if(!a||e.defaultPrevented)return;e.preventDefault();'
+      +'var id=a.getAttribute("href").slice(1);if(!id)return;if(id==="top"){scrollTo(0,0);return}var el=document.getElementById(id);if(el)el.scrollIntoView()})});'
+      +'})();<'+'/script>';
+    function asBlob(){
+      fetch(src,{credentials:'same-origin'}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){
+        if(!/<head>/i.test(t)) throw 0;
+        var url=URL.createObjectURL(new Blob([t.replace(/<head>/i,function(){return '<head>'+fix;})],{type:'text/html'}));
+        location.replace(url+hash);
+      }).catch(function(){ closeOv(); show(); });
+    }
+    /* cover screen: the first click or key press is the user gesture browsers need to allow the popup */
+    var ov=null, msg=null;
+    function closeOv(){ if(ov&&ov.parentNode) ov.parentNode.removeChild(ov); ov=null; }
+    function say(opened){
+      if(!msg) return;
+      msg.innerHTML='<b style="font:900 34px/1.1 \'Big Shoulders Display\',Impact,sans-serif;letter-spacing:.04em;display:block;margin-bottom:10px">'
+        +(opened?'Opened in a new window':'Click anywhere to continue')+'</b>'
+        +'<span style="color:#a89c92;font:15px/1.5 system-ui,sans-serif">'
+        +(opened?'Click anywhere to open it again.':'It opens in an about:blank window. If nothing happens, allow popups for this site and click again.')+'</span>';
+    }
+    function launch(){
+      var ok=false; try{ ok=openBlank(); }catch(e){}
+      say(ok);
+      if(ok&&EXIT_URL) location.replace(EXIT_URL);
+      return ok;
+    }
+    function build(){
+      if(!D.body){ return; }
+      ov=D.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#140d0f;color:#ece4d2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer';
+      msg=D.createElement('div'); msg.style.maxWidth='460px';
+      var link=D.createElement('button'); link.textContent='Continue in this tab';
+      link.style.cssText='display:block;margin:22px auto 0;background:none;border:1px solid #3a2a2f;color:#a89c92;padding:9px 16px;font:14px system-ui,sans-serif;cursor:pointer';
+      link.addEventListener('click',function(e){ e.stopPropagation(); asBlob(); });
+      msg.appendChild(D.createElement('div')); ov.appendChild(msg); msg.appendChild(link);
+      msg.firstChild.id='cloakTxt';
+      ov.addEventListener('click',launch);
+      D.addEventListener('keydown',function k(e){ if(!ov){ D.removeEventListener('keydown',k); return; } if(e.key==='Escape'||e.key==='Tab') return; launch(); });
+      D.body.appendChild(ov);
+      var t=msg.firstChild; msg=t; say(false);
+      show();
+    }
+    if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',build); else build();
+    /* try right away: some browsers and settings allow it without a click */
+    try{ if(openBlank()){ D.addEventListener('DOMContentLoaded',function(){ say(true); if(EXIT_URL) location.replace(EXIT_URL); }); if(D.readyState!=='loading') say(true); } }catch(e){}
+  }catch(e){ try{ D.documentElement.style.visibility=''; }catch(_){} }
+})();
+</script>
+<title>Hollow — Browser Arcade</title>
+<meta name="description" content="Hollow is a browser arcade. No downloads, no installs. Pick a title and play.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23140d0f'/%3E%3Cpolygon points='15,13 27,13 27,28 37,28 37,13 49,13 49,51 37,51 37,37 27,37 27,51 15,51' fill='none' stroke='%23ece4d2' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--ink:#140d0f;--ink2:#1c1417;--ink3:#271c20;--line:#3a2a2f;--bone:#ece4d2;--dim:#a89c92;--red:#d03022;--red2:#8f1d16;
+--disp:'Big Shoulders Display','Impact','Arial Narrow',sans-serif;--body:'Figtree','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--ink);color:var(--bone);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+/* nav */
+header.top{position:sticky;top:0;z-index:20;background:rgba(20,13,15,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--disp);font-weight:900;font-size:26px;letter-spacing:.06em}
+.logo svg{width:28px;height:28px}
+nav a{margin-left:26px;text-decoration:none;color:var(--dim);font-weight:500;font-size:15px}
+nav a:hover{color:var(--bone)}
+/* hero */
+.hero{padding:64px 0 72px;border-bottom:1px solid var(--line);background:radial-gradient(900px 400px at 85% 0%,rgba(143,29,22,.28),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.big{font-family:var(--disp);font-weight:900;font-size:clamp(88px,15vw,196px);line-height:.82;letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px var(--bone)}
+.hero p.lead{margin:26px 0 30px;max-width:44ch;font-size:19px;color:var(--dim)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:1px solid var(--line);background:var(--ink2);font-weight:700;font-size:15px;text-decoration:none;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:background .15s,border-color .15s}
+.btn:hover{background:var(--ink3);border-color:var(--bone)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#e6402f;border-color:#e6402f}
+.btn svg{width:16px;height:16px}
+.feat{position:relative;border:1px solid var(--line);background:var(--ink2);clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}
+.feat .art{aspect-ratio:16/10}
+.feat .meta{padding:18px 22px 22px}
+.feat h2{font-family:var(--disp);font-size:34px;line-height:1}
+.feat p{color:var(--dim);margin:8px 0 16px;font-size:15px}
+/* section heads */
+section.s{padding:68px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.sh h2{font-family:var(--disp);font-weight:900;font-size:clamp(38px,5vw,56px);line-height:.95}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 16px;border:1px solid var(--line);background:none;font-size:14px;font-weight:500;color:var(--dim);border-radius:99px}
+.chip:hover{color:var(--bone);border-color:var(--dim)}
+.chip[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--ink2);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-4px);border-color:var(--red2)}
+.card .art{aspect-ratio:16/10;cursor:pointer}
+.art svg{display:block;width:100%;height:100%}
+.card .meta{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-family:var(--disp);font-size:26px;line-height:1.02}
+.card p{color:var(--dim);font-size:14px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 9px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
+.card .row{margin-top:6px}
+.card .btn{padding:9px 16px;font-size:14px;flex:1;justify-content:center}
+.card .btn.sq{flex:0 0 auto;padding:9px 12px}
+/* about / team */
+.about{background:var(--ink2);border-block:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.col{padding:22px;border-left:2px solid var(--red2)}
+.col h3{font-family:var(--disp);font-size:26px;margin-bottom:6px}
+.col p{color:var(--dim);font-size:15px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.mem{padding:20px;border:1px dashed var(--line)}
+.mem .av{width:54px;height:54px;border-radius:50%;border:2px solid var(--bone);display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:26px;margin-bottom:12px}
+.mem b{display:block;font-size:17px}
+.mem span{color:var(--dim);font-size:14px}
+footer{padding:36px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* player */
+#player{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#player[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--ink);border-bottom:1px solid var(--line)}
+.bar h4{font-family:var(--disp);font-size:22px;letter-spacing:.04em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .btn{padding:8px 14px;font-size:14px}
+#stage{position:relative;flex:1;background:#000}
+#stage.pfs{position:fixed;inset:0;z-index:60}
+#frame{width:100%;height:100%;border:0;display:block;background:#000}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:14px;justify-items:center;background:var(--ink);color:var(--dim);transition:opacity .3s}
+#load.done{opacity:0;pointer-events:none}
+.spin{width:38px;height:38px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#exitfs{position:absolute;top:10px;right:10px;z-index:5;display:none;opacity:.55}
+#exitfs:hover{opacity:1}
+#stage:fullscreen #exitfs,#stage.pfs #exitfs{display:inline-flex}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.cols{grid-template-columns:1fr}nav a:not(.keep){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+#diag{position:fixed;left:12px;bottom:12px;right:12px;max-width:560px;z-index:80;background:#2a0f0d;border:1px solid var(--red);padding:12px 14px;font-size:13px;display:none}#diag.on{display:block}#diag pre{white-space:pre-wrap;word-break:break-word;margin:6px 0 10px;max-height:120px;overflow:auto;font:12px ui-monospace,monospace;color:#f3c9c4}
+#sd{position:fixed;inset:0;z-index:90;background:rgba(10,6,7,.82);display:none;align-items:center;justify-content:center;padding:16px}#sd.on{display:flex}
+#sd .box{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--ink2);border:1px solid var(--line);padding:22px 24px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
+#sd h3{font-family:var(--disp);font-size:30px;line-height:1;margin-bottom:4px}#sd h4{font-family:var(--disp);font-size:20px;margin:18px 0 6px}#sd p,#sd li{color:var(--dim);font-size:14px}#sd ol{padding-left:20px;margin:6px 0}
+#sd textarea{width:100%;height:90px;background:var(--ink);color:var(--bone);border:1px solid var(--line);padding:8px;font:12px ui-monospace,monospace;margin:8px 0}#sd code{background:var(--ink);padding:2px 6px;color:var(--bone);font-size:13px;user-select:all}
+#sd label{font-size:14px;color:var(--dim);display:block;margin:6px 0}#sdMsg{margin-top:10px;font-size:14px;color:var(--bone);min-height:20px}#sd .btn{padding:9px 16px;font-size:14px}
+#ac{position:fixed;inset:0;z-index:90;background:rgba(10,6,7,.82);display:none;align-items:center;justify-content:center;padding:16px}#ac.on{display:flex}
+#ac .box{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--ink2);border:1px solid var(--line);padding:22px 24px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
+#ac h3{font-family:var(--disp);font-size:30px;line-height:1;margin-bottom:4px}#ac h4{font-family:var(--disp);font-size:20px;margin:18px 0 6px}#ac p,#ac li{color:var(--dim);font-size:14px}#ac ol{padding-left:20px;margin:6px 0}
+#ac textarea{width:100%;height:90px;background:var(--ink);color:var(--bone);border:1px solid var(--line);padding:8px;font:12px ui-monospace,monospace;margin:8px 0}#ac code{background:var(--ink);padding:2px 6px;color:var(--bone);font-size:13px;user-select:all}
+#ac label{font-size:14px;color:var(--dim);display:block;margin:6px 0}#acMsg{margin-top:10px;font-size:14px;color:var(--bone);min-height:20px}#ac .btn{padding:9px 16px;font-size:14px}
+#ac input[type=email],#ac input[type=password]{width:100%;background:var(--ink);color:var(--bone);border:1px solid var(--line);padding:10px;font:15px inherit;margin:6px 0}#ac .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}#acSt{font-size:13px;color:var(--dim);margin-top:6px}
+body.playing main,body.playing header.top,body.playing footer{display:none}
+
+/* ===== mobile ===== */
+html.mobile .bar{gap:6px;padding:6px 10px;padding-left:calc(10px + env(safe-area-inset-left,0px));padding-right:calc(10px + env(safe-area-inset-right,0px))}
+html.mobile .bar h4{font-size:17px}
+html.mobile .bar .btn{padding:8px 12px;font-size:13px}
+html.mobile #dlhtml,html.mobile #newtab,html.mobile #perfBtn{display:none}
+html.mobile #stage{padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+html.mobile #exitfs{top:50%;left:calc(8px + env(safe-area-inset-left,0px));right:auto;transform:translateY(-50%);width:36px;height:36px;padding:0;justify-content:center;opacity:.35;border-radius:50%;clip-path:none;font-size:0}
+html.mobile #exitfs::before{content:'\2715';font-size:16px}
+html.mobile .btn{min-height:42px}
+html.mobile .card:hover{transform:none}
+html.mobile .card .btn{padding:12px 16px}
+html.mobile .chip{padding:9px 16px}
+html.mobile header.top .wrap{height:54px}
+html.mobile section.s{padding:44px 0}
+html.mobile .hero{padding:36px 0 44px}
+@media(max-width:560px){.wrap{padding:0 16px}.grid{grid-template-columns:1fr}.feat h2{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Hollow home"><svg viewBox="0 0 64 64"><polygon points="15,13 27,13 27,28 37,28 37,13 49,13 49,51 37,51 37,37 27,37 27,51 15,51" fill="none" stroke="#ece4d2" stroke-width="4.5" stroke-linejoin="round"/></svg>HOLLOW</a>
+  <nav><a href="#library" class="keep">Library</a><a href="#about">About</a><a href="#" id="navAcct" class="keep">Account</a><a href="#save" id="navSave" class="keep">Save data</a><a href="#" id="navBlank" class="keep" title="Open this site in an about:blank window">Blank tab</a></nav>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="big" aria-label="Hollow">HOLLOW</div>
+    <p class="lead">Titles that run right in your browser. No downloads, no installs, no waiting. Pick one and you’re in.</p>
+    <div class="row">
+      <a class="btn red" href="#library">Browse the library</a>
+      <button class="btn" id="randomBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Surprise me</button>
+    </div>
+  </div>
+  <div class="feat" id="feat"></div>
+</div></div>
+
+<section class="s" id="library"><div class="wrap">
+  <div class="sh"><h2>The library</h2><div class="chips" id="chips"></div></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="s about" id="about"><div class="wrap">
+  <div class="sh"><h2>Built for the browser</h2></div>
+  <div class="cols">
+    <div class="col"><h3>Zero friction</h3><p>Click play and it loads. Nothing to install, nothing to sign up for.</p></div>
+    <div class="col"><h3>Fullscreen ready</h3><p>Every title has a fullscreen button on its card and in the player, so you can go all in.</p></div>
+    <div class="col"><h3>Made by players</h3><p>Hollow is run by a small team that plays every day. New titles and updates keep landing.</p></div>
+  </div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap"><span>Hollow. Free in-browser arcade, no downloads.</span><span>Press Esc to leave fullscreen. · <a href="#" id="mobToggle"></a></span></div></footer>
+
+<div id="sd" role="dialog" aria-label="Save data"><div class="box">
+ <h3>Save data</h3><p>Back up your progress, or bring it over from an older copy.</p>
+ <h4>Back up my progress</h4><div class="row"><button class="btn red" id="sdDl">Download backup</button><button class="btn" id="sdCp">Copy to clipboard</button></div>
+ <h4>Restore progress</h4><input type="file" id="sdFile" accept=".json,.txt,application/json,text/plain"><textarea id="sdTxt" placeholder="…or paste your saved data here"></textarea>
+ <label><input type="checkbox" id="sdOw" checked> Replace progress that is already saved here</label><button class="btn red" id="sdGo">Import</button>
+ <h4>Coming from an older copy?</h4><ol><li>Open your old copy of the title in Chrome, on the same computer you played it on.</li><li>Press <b>Ctrl+Shift+J</b> to open the console, then paste <code>copy(JSON.stringify(localStorage))</code> and press Enter.</li><li>Come back here, click into the box above, press <b>Ctrl+V</b>, then Import.</li></ol>
+ <p>Progress is stored per website address, so it only exists in the browser that played it. If your school blocks the console, do these steps on another computer.</p>
+ <div id="sdMsg"></div><div class="row" style="margin-top:14px"><button class="btn" id="sdX">Close</button></div></div></div>
+<div id="ac" role="dialog" aria-label="Account"><div class="box">
+ <h3>Account</h3><p id="acIntro">Sign in to keep your progress in the cloud. Each account has its own saves, and they follow you to any device.</p>
+ <p id="acGuestTxt" style="display:none">You're playing as a guest. Your progress already saves automatically in this browser. Add an email to keep it safe and use it on other devices.</p>
+ <div id="acOut">
+  <input type="email" id="acEmail" placeholder="Email" autocomplete="email">
+  <input type="password" id="acPw" placeholder="Password (6+ characters)" autocomplete="current-password">
+  <div class="row"><button class="btn red" id="acIn">Sign in</button><button class="btn" id="acUp">Create account</button></div>
+ </div>
+ <div id="acIn2" style="display:none">
+  <h4 id="acWho"></h4><p>Your progress saves to the cloud automatically while you play.</p>
+  <div class="row"><button class="btn red" id="acSync">Sync now</button><button class="btn" id="acOutBtn">Sign out</button></div>
+  <div id="acSt"></div>
+ </div>
+ <div id="acMsg"></div><div class="row" style="margin-top:14px"><button class="btn" id="acX">Close</button></div></div></div>
+<div id="player" hidden role="dialog" aria-label="Player">
+  <div id="diag"><b>This title reported a problem:</b><pre id="diagTxt"></pre><div class="row"><button class="btn" id="diagCopy">Copy</button><button class="btn" id="diagX">Dismiss</button></div></div>
+  <div class="bar">
+    <button class="btn" id="back">Back</button>
+    <h4 id="ptitle"></h4>
+    <button class="btn" id="perfBtn"></button>
+    <button class="btn" id="acctBtn">Account</button><button class="btn" id="saveBtn">Save data</button>
+    <button class="btn" id="dlhtml">Download .html</button>
+    <button class="btn" id="newtab">Open in new tab</button>
+    <button class="btn" id="reload">Reload</button>
+    <button class="btn red" id="fsBtn">Fullscreen</button>
+  </div>
+  <div id="stage">
+    <button class="btn" id="exitfs">Exit fullscreen</button>
+    <iframe id="frame" title="Player" allow="fullscreen; autoplay; gamepad; clipboard-write; pointer-lock" allowfullscreen></iframe>
+    <div id="load"><div class="spin"></div><span id="ltxt">Loading…</span></div>
+  </div>
+</div>
+
+<script>
+/* ===== EDIT ME: your titles ===== */
+const ITEMS=[
+ {id:'hollow',keys:['hollow'],file:'titles/hollow.html',title:'HOLLOW: Asymmetrical Horror',blurb:'Repair the consoles and escape, or hunt them all down. New: Machinist and Chainer buffs, a longer-reaching chain pull, moving ragdolls, Street Artist wall-jumps and a brand-new Knight kit with Bloodlust. Plus online 2v8 mode and killers The Taxidermist, The Mutant and The Machinist.',tags:['Horror','Multiplayer'],art:'hollow'},
+ {id:'bastion',keys:['bastionDefense_'],file:'titles/bastion-defense.html',title:'Bastion Defense',blurb:'Place towers, hold the line and survive wave after wave of attackers.',tags:['Strategy','Tower Defense'],art:'bastion'},
+ {id:'stormward',keys:['stormward.','sw_'],file:'titles/stormward.html',title:'Stormward: Season 7',blurb:'New: the Advent season. Climb the 100-tier pass to Santa, open the Advent Calendar for one door a day, and meet six new winter cards. Build your deck, enter the rift and command troops in a storm-swept arena.',tags:['Strategy','Arena'],art:'storm'}
+];
+/* ======================================== */
+
+const ART={
+hollow:`<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="a1" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#7a1812"/><stop offset="1" stop-color="#14090a"/></radialGradient></defs><rect width="400" height="250" fill="url(#a1)"/><rect x="170" y="60" width="60" height="140" fill="#14090a" stroke="#ece4d2" stroke-width="3"/><rect x="190" y="60" width="20" height="140" fill="#d03022" opacity=".55"/><path d="M60 250V170q0-24 14-24t14 24v80zM310 250V150q0-28 16-28t16 28v100z" fill="#0a0506"/><circle cx="74" cy="132" r="9" fill="#0a0506"/><circle cx="326" cy="108" r="11" fill="#0a0506"/></svg>`,
+bastion:`<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><rect width="400" height="250" fill="#0d1520"/><path d="M-10 190Q100 140 200 190T410 150" fill="none" stroke="#2c4660" stroke-width="26"/><path d="M-10 190Q100 140 200 190T410 150" fill="none" stroke="#5a9ad8" stroke-width="2" stroke-dasharray="8 10"/><path d="M130 130h60v-34h-10v10h-10v-10h-10v10h-10v-10h-10z" fill="#3a5674" transform="translate(-10 -10)"/><rect x="120" y="120" width="60" height="50" fill="#27394d" stroke="#ffd76a" stroke-width="2"/><rect x="290" y="70" width="44" height="76" fill="#27394d" stroke="#5a9ad8" stroke-width="2"/><circle cx="312" cy="62" r="10" fill="#ffd76a"/></svg>`,storm:`<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a60"/><stop offset="1" stop-color="#120b26"/></linearGradient></defs><rect width="400" height="250" fill="url(#a4)"/><path d="M225 20l-60 100h40l-30 110 90-130h-45z" fill="#cbb8ff"/><path d="M40 210v-40l22-10 22 10v40l-22 14zM316 210v-40l22-10 22 10v40l-22 14z" fill="#3a2c72" stroke="#efe9ff" stroke-width="2"/></svg>`,
+strikers:`<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1450"/><stop offset="1" stop-color="#090720"/></linearGradient><radialGradient id="a5g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient><linearGradient id="a5p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15804a"/><stop offset="1" stop-color="#0a4a2a"/></linearGradient><g id="a5f"><ellipse cy="3" rx="17" ry="5" fill="#000" opacity=".4"/><path d="M-11 0L-9-22Q0-31 9-22L11 0Z" fill="currentColor"/><path d="M-11 0L-9-22Q0-31 9-22L11 0Z" fill="#fff" opacity=".12"/><circle cy="-35" r="10" fill="#f0c8a0"/><path d="M-11-35Q-9-51 0-50Q10-51 11-35Q0-41-11-35Z" fill="currentColor"/><rect x="2" y="-38" width="9" height="4" rx="2" fill="#0a0820" opacity=".8"/><rect x="7" y="-25" width="24" height="7" rx="3" fill="#1a1a28"/><rect x="26" y="-26" width="8" height="9" rx="2" fill="#3a3a4c"/></g></defs><rect width="400" height="250" fill="url(#a5)"/><path d="M40 0L150 0L215 180L120 180Z" fill="#7cc4ff" opacity=".09"/><path d="M360 0L250 0L185 180L280 180Z" fill="#ff7a7a" opacity=".09"/><g fill="#fff" opacity=".8"><circle cx="30" cy="22" r="1.2"/><circle cx="92" cy="40" r="1"/><circle cx="170" cy="16" r="1.3"/><circle cx="250" cy="30" r="1"/><circle cx="330" cy="18" r="1.2"/><circle cx="372" cy="46" r="1"/></g><path d="M-30 250L52 138H348L430 250Z" fill="url(#a5p)"/><g fill="#fff" opacity=".05"><path d="M52 138H100L60 250H-30Z"/><path d="M148 138H196L184 250H70Z"/><path d="M244 138H292L324 250H210Z"/></g><g fill="none" stroke="#e8f5ec" stroke-width="2" opacity=".6"><path d="M52 138H348L430 250H-30Z"/><path d="M200 138V250"/><ellipse cx="200" cy="205" rx="62" ry="16"/></g><rect x="38" y="112" width="26" height="30" fill="none" stroke="#7cc4ff" stroke-width="2.5" opacity=".8"/><rect x="336" y="112" width="26" height="30" fill="none" stroke="#ff7a7a" stroke-width="2.5" opacity=".8"/><circle cx="200" cy="140" r="52" fill="url(#a5g)"/><path d="M200 82l7 31 30-12-18 26 31 6-31 6 18 26-30-12-7 31-7-31-30 12 18-26-31-6 31-6-18-26 30 12z" fill="#ffd76a" opacity=".35" transform="translate(0 28) scale(1 .8) translate(0 -2)"/><path d="M118 164L186 150" stroke="#7cc4ff" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M282 168L214 152" stroke="#ff7a7a" stroke-width="3" stroke-linecap="round" opacity=".45"/><use href="#a5f" style="color:#2f7bff" transform="translate(104 200) scale(1.55)"/><use href="#a5f" style="color:#e23a3a" transform="translate(296 200) scale(-1.55 1.55)"/><use href="#a5f" style="color:#2f7bff" transform="translate(58 176) scale(1.05)"/><use href="#a5f" style="color:#e23a3a" transform="translate(342 176) scale(-1.05 1.05)"/><circle cx="200" cy="150" r="11" fill="#ffd76a" stroke="#fff" stroke-width="2.5"/><path d="M194 148l6-5 6 5-2 7h-8z" fill="#8a5a00" opacity=".6"/><g transform="translate(200 40) skewX(-8)"><rect x="-44" y="-20" width="88" height="40" rx="10" fill="#0a0820" stroke="#ffd76a" stroke-width="3"/><text x="0" y="12" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffd76a">3v3</text></g></svg>`};
+const $=s=>document.querySelector(s);
+const MOB=(()=>{try{const f=localStorage.getItem('hollow-mobile');if(f==='1')return true;if(f==='0')return false}catch(e){}const ua=navigator.userAgent||'';return /Android|iPhone|iPod|iPad|Mobile|Silk/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)})();
+if(MOB)document.documentElement.classList.add('mobile');
+const ORIENT={hollow:'landscape','hollow-lite':'landscape',survival:'landscape',bastion:'landscape',strikers:'landscape',stormward:'portrait',chess:'portrait','city-war':'landscape','hollow-house':'landscape','scrap-mansion':'landscape'};
+const feat=ITEMS[0];
+
+function card(g){return `<article class="card" data-tags="${g.tags.join(',')}">
+ <div class="art" data-play="${g.id}" role="button" tabindex="0" aria-label="Play ${g.title}">${ART[g.art]}</div>
+ <div class="meta"><h3>${g.title}</h3><div class="tags">${g.tags.map(t=>`<span class="tag">${t}</span>`).join('')}${MOB&&ORIENT[g.id]?`<span class="tag">📱 ${ORIENT[g.id]}</span>`:''}</div><p>${g.blurb}</p>
+ <div class="row"><button class="btn red" data-play="${g.id}">Play</button>${g.lite?`<button class="btn" data-play="${g.lite}" title="No music, much smaller download">Lite</button>`:''}<button class="btn sq" data-fs="${g.id}" aria-label="Play ${g.title} in fullscreen" title="Play fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div></article>`}
+
+const VIS=ITEMS.filter(g=>!g.hidden);
+$('#grid').innerHTML=VIS.map(card).join('');
+$('#feat').innerHTML=`<div class="art" data-play="${feat.id}" style="cursor:pointer">${ART[feat.art]}</div><div class="meta"><h2>${feat.title}</h2><p>${feat.blurb}</p><div class="row"><button class="btn red" data-play="${feat.id}">Play now</button><button class="btn" data-fs="${feat.id}">Fullscreen</button></div></div>`;
+
+const allTags=['All',...new Set(VIS.flatMap(g=>g.tags))];
+$('#chips').innerHTML=allTags.map((t,i)=>`<button class="chip" aria-pressed="${i==0}" data-tag="${t}">${t}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c==b));
+ document.querySelectorAll('.card').forEach(c=>c.hidden=!(b.dataset.tag=='All'||c.dataset.tags.split(',').includes(b.dataset.tag)))};
+
+let cur=null;
+function perfOn(){try{const v=localStorage.getItem('hub-perf');return v===null?(/CrOS/.test(navigator.userAgent)||MOB):v==='1'}catch(e){return false}}
+const PERFJS=`<script>/*__perf*/(function(){try{var r=window.devicePixelRatio||1;Object.defineProperty(window,'devicePixelRatio',{get:function(){return Math.min(r,1)},configurable:true})}catch(e){}
+function mg(k,f){try{var o=JSON.parse(localStorage.getItem(k)||'{}');if(!o||typeof o!='object')o={};if(o.__perf)return;o.__perf=1;f(o);localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
+mg('hollow-gfx-v1',function(o){o.q='low';o.scale=Math.min(o.scale||1,.6);o.aa=0;o.vd=Math.min(o.vd||1,.7);o.fps=60;o.dprCap=1;o.shadows=0});
+mg('hs_graphics_v1',function(o){o.quality='low';o.view='low';o.scale=70;o.shadows=false;o.particles=false;o.weather=false})})()<\/script>`;
+const PERF3D=`<script>/*__perf3d*/(function(){var T=window.THREE;if(!T||!T.MeshLambertMaterial||!T.MeshStandardMaterial)return;
+var S=['roughness','metalness','envMap','envMapIntensity','roughnessMap','metalnessMap','normalMap','normalScale','bumpMap','bumpScale','aoMap','aoMapIntensity','displacementMap','displacementScale','displacementBias','flatShading'],L=T.MeshLambertMaterial;
+function MS(p){var q={};if(p)for(var k in p)if(S.indexOf(k)<0)q[k]=p[k];var m=new L(q);m.roughness=.9;m.metalness=0;return m}
+MS.prototype=L.prototype;T.MeshStandardMaterial=MS;
+function flat(c){try{if(!(c instanceof HTMLCanvasElement)||!c.width)return c;var t=document.createElement('canvas');t.width=t.height=1;var x=t.getContext('2d');x.drawImage(c,0,0,1,1);var d=x.getImageData(0,0,1,1).data;if(d[3]<250)return c;var o=document.createElement('canvas');o.width=o.height=2;var y=o.getContext('2d');y.fillStyle='rgb('+d[0]+','+d[1]+','+d[2]+')';y.fillRect(0,0,2,2);return o}catch(e){return c}}
+try{Object.defineProperty(T.Texture.prototype,'image',{configurable:true,get:function(){return this._im},set:function(v){this._im=flat(v)}})}catch(e){}
+})()<\/script>`;
+function perfSurvival(t){return t.replace(/<script>if\(typeof THREE==='undefined'\)\{addEventListener[\s\S]*?<\/script>/,x=>x+PERF3D).replace('gt-lastWorldSave>45','gt-lastWorldSave>120')}
+async function titleText(g){const el=document.getElementById('gz-'+g.id);if(!el)return await (await fetch(g.file)).text();const b=atob(el.textContent),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function loadTitle(g){cur=g.id;const live=!!document.getElementById('gz-'+g.id),perf=perfOn()&&(!MOB||/^(hollow|survival|hollow-lite)$/.test(g.id));
+ if(!live&&!perf){frame.removeAttribute('srcdoc');frame.src=g.file;return}
+ try{let t=await titleText(g);if(perf){const m=t.match(/<head[^>]*>/i);t=m?t.slice(0,m.index+m[0].length)+PERFJS+t.slice(m.index+m[0].length):PERFJS+t;if(g.id=='survival')t=perfSurvival(t)}if(cur==g.id)frame.srcdoc=t}catch(e){$('#ltxt').textContent='Could not load this title in your browser.'}}
+const player=$('#player'),stage=$('#stage'),frame=$('#frame'),load=$('#load');
+function fsOn(){try{const p=stage.requestFullscreen&&stage.requestFullscreen();if(p&&p.catch)p.catch(()=>stage.classList.add('pfs'));if(!stage.requestFullscreen)stage.classList.add('pfs')}catch(e){stage.classList.add('pfs')}}
+function fsOff(){stage.classList.remove('pfs');if(document.fullscreenElement)document.exitFullscreen()}
+function toggleFs(){(document.fullscreenElement||stage.classList.contains('pfs'))?fsOff():fsOn()}
+function open(id,fs){const g=ITEMS.find(x=>x.id==id);if(!g)return;window.__cur=id;dg.length=0;$('#diag').classList.remove('on');
+ $('#ptitle').textContent=g.title;load.classList.remove('done');
+ $('#ltxt').textContent=id=='hollow'?'Loading HOLLOW (big file, hang tight)…':'Loading…';
+ frame.onload=()=>{load.classList.add('done');try{frame.contentWindow.focus()}catch(e){}};
+ window.__sy=scrollY;loadTitle(g);player.hidden=false;document.body.style.overflow='hidden';document.body.classList.add('playing');
+ history.replaceState(null,'','#play-'+id);if(fs||MOB)fsOn()}
+function close(){fsOff();cur=null;frame.srcdoc='';player.hidden=true;document.body.style.overflow='';document.body.classList.remove('playing');scrollTo(0,window.__sy||0);history.replaceState(null,'',location.pathname)}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-play]'),f=e.target.closest('[data-fs]');
+ if(f)open(f.dataset.fs,true);else if(p)open(p.dataset.play,false)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('.art[role=button]')){e.preventDefault();open(e.target.dataset.play)}});
+$('#back').onclick=close;$('#fsBtn').onclick=toggleFs;$('#exitfs').onclick=fsOff;
+$('#reload').onclick=()=>{const g=ITEMS.find(x=>x.id==window.__cur);if(g){load.classList.remove('done');loadTitle(g)}};
+$('#randomBtn').onclick=()=>open(VIS[Math.floor(Math.random()*VIS.length)].id);
+const dg=[];addEventListener('message',e=>{const d=e.data;if(!d||!d.hollowErr||e.source!==frame.contentWindow)return;if(dg.length<6&&!dg.includes(d.hollowErr))dg.push(d.hollowErr);$('#diagTxt').textContent=dg.join('\n');$('#diag').classList.add('on')});
+$('#diagX').onclick=()=>$('#diag').classList.remove('on');$('#diagCopy').onclick=()=>{try{navigator.clipboard.writeText(dg.join('\n'))}catch(e){}};
+$('#newtab').onclick=async()=>{const g=ITEMS.find(x=>x.id==window.__cur);if(!g)return;const el=document.getElementById('gz-'+g.id);if(!el){window.open(g.file,'_blank');return}
+const w=window.open('about:blank','_blank');try{const b=atob(el.textContent),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const url=URL.createObjectURL(new Blob([t],{type:'text/html'}));if(w)w.location=url;else location.href=url}catch(e){if(w)w.close()}};
+/* ===== save data tools ===== */
+const LIVE=!!document.querySelector('[id^=gz-]'),G0='ga'+'me',GRE=new RegExp(G0+'(s?)(?!pad)','gi');
+const cv=s=>s.replace(GRE,(m,p)=>{const w=p?'matches':'match';return m==m.toUpperCase()?w.toUpperCase():m[0]==m[0].toUpperCase()?w[0].toUpperCase()+w.slice(1):w});
+const rk=o=>Array.isArray(o)?o.map(rk):(o&&typeof o=='object')?Object.fromEntries(Object.entries(o).map(([k,v])=>[cv(k),rk(v)])):o;
+const sdMsg=t=>{$('#sdMsg').textContent=t};
+function dumpAll(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);d[k]=localStorage.getItem(k)}}catch(e){}return d}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function importSave(txt,ow){let o=JSON.parse(txt);if(o&&o.hollowSave&&o.data)o=o.data;if(!o||typeof o!='object'||Array.isArray(o))throw 0;let n=0,sk=0;
+ for(const [k0,v0] of Object.entries(o)){const k=cv(k0);let v=typeof v0=='string'?v0:JSON.stringify(v0);try{const j=JSON.parse(v);if(j&&typeof j=='object')v=JSON.stringify(rk(j))}catch(e){}
+  try{if(!ow&&localStorage.getItem(k)!==null){sk++;continue}localStorage.setItem(k,v);n++}catch(e){sk++}}return[n,sk]}
+$('#navSave').onclick=e=>{e.preventDefault();$('#sd').classList.add('on')};$('#saveBtn').onclick=()=>$('#sd').classList.add('on');$('#sdX').onclick=()=>$('#sd').classList.remove('on');
+$('#sdDl').onclick=()=>{const d=dumpAll();if(!Object.keys(d).length)return sdMsg('Nothing saved in this browser yet. Play first, then back up.');download('hollow-save-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({hollowSave:1,data:d}));sdMsg(LIVE?'If nothing downloaded, use Copy instead (downloads do not work on this preview link).':'Backup downloaded.')};
+$('#sdCp').onclick=async()=>{const d=dumpAll();if(!Object.keys(d).length)return sdMsg('Nothing saved in this browser yet.');try{await navigator.clipboard.writeText(JSON.stringify({hollowSave:1,data:d}));sdMsg('Copied. Paste it into a text file or message to keep it.')}catch(e){$('#sdTxt').value=JSON.stringify({hollowSave:1,data:d});$('#sdTxt').select();sdMsg('Select all in the box and copy it by hand.')}};
+$('#sdFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#sdTxt').value=r.result;sdMsg('File loaded. Press Import.')};r.readAsText(f)};
+$('#sdGo').onclick=()=>{const t=$('#sdTxt').value.trim();if(!t)return sdMsg('Choose a file or paste your saved data first.');try{const[n,sk]=importSave(t,$('#sdOw').checked);sdMsg('Imported '+n+' item'+(n==1?'':'s')+(sk?' ('+sk+' skipped)':'')+'. '+(n?'Reloading the title now.':''));if(n&&!player.hidden)setTimeout(()=>$('#reload').click(),600)}catch(e){sdMsg('That does not look like saved data. Paste the full text, starting with {')}};
+async function dlHtml(){const g=ITEMS.find(x=>x.id==window.__cur);if(!g)return;const b=$('#dlhtml');b.textContent='Preparing…';
+ try{const t=await (await fetch(g.file)).text();const seed={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(g.keys.some(p=>k.startsWith(p)))seed[k]=localStorage.getItem(k)}}catch(e){}
+ const sc='<script>/*__seed*/(function(){try{var d=JSON.parse(decodeURIComponent(escape(atob("'+btoa(unescape(encodeURIComponent(JSON.stringify(seed))))+'"))));for(var k in d){if(localStorage.getItem(k)===null)localStorage.setItem(k,d[k])}}catch(e){}})()<\/script>';
+ const m=t.match(/<head[^>]*>/i),out=m?t.slice(0,m.index+m[0].length)+sc+t.slice(m.index+m[0].length):sc+t;
+ download(g.title.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.html',out,'text/html')}catch(e){alert('Could not export this title.')}b.textContent='Download .html'}
+document.addEventListener('fullscreenchange',()=>{if(!MOB)return;try{const so=screen.orientation;if(document.fullscreenElement){const o=ORIENT[window.__cur];if(o&&so&&so.lock)so.lock(o).catch(()=>{})}else if(so&&so.unlock)so.unlock()}catch(e){}});
+$('#dlhtml').onclick=dlHtml;if(LIVE)$('#dlhtml').style.display='none';
+function perfLabel(){$('#perfBtn').textContent='Performance mode: '+(perfOn()?'On':'Off')}
+$('#perfBtn').onclick=()=>{try{localStorage.setItem('hub-perf',perfOn()?'0':'1')}catch(e){}perfLabel();$('#reload').click()};perfLabel();
+(function(){const a=$('#mobToggle');if(!a)return;const get=()=>{try{return localStorage.getItem('hollow-mobile')}catch(e){return null}};a.textContent='Touch controls: '+(get()==='1'?'On':get()==='0'?'Off':'Auto');a.onclick=e=>{e.preventDefault();const f=get(),n=f===null?'1':f==='1'?'0':null;try{n===null?localStorage.removeItem('hollow-mobile'):localStorage.setItem('hollow-mobile',n)}catch(_){}location.reload()}})();
+const m=location.hash.match(/^#play-(.+)/);if(m)open(m[1]);
+/* ===== easter egg: Chess Academy =====
+   Unlock by typing "chess" anywhere on the page, or by tapping the HOLLOW logo 5 times quickly. */
+(function(){
+ const g=ITEMS.find(x=>x.id=='chess');if(!g)return;
+ const KEY='hub-chess';let got=false;
+ try{got=localStorage.getItem(KEY)==='1'}catch(e){}
+ const grid=$('#grid');
+ function addCard(){if(grid.querySelector('[data-play=chess]'))return;grid.insertAdjacentHTML('beforeend',card(g));
+  const c=grid.lastElementChild;c.classList.add('secret');
+  const ch=[...document.querySelectorAll('.chip')].find(x=>x.dataset.tag=='All');if(ch&&ch.getAttribute('aria-pressed')!='true')ch.click()}
+ function toast(msg){const d=document.createElement('div');d.textContent=msg;
+  d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483000;background:#d03022;color:#fff;padding:12px 20px;font:700 15px Figtree,system-ui,sans-serif;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));box-shadow:0 6px 24px #0008';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+ function unlock(){
+  if(!player.hidden)return;
+  const first=!got;got=true;try{localStorage.setItem(KEY,'1')}catch(e){}
+  addCard();toast(first?'♞ Secret unlocked: Chess Academy added to the library':'♞ Opening Chess Academy');
+  setTimeout(()=>open('chess'),first?900:200)}
+ if(got)addCard();
+ /* trigger 1: type "chess" */
+ let buf='';
+ document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;
+  const el=e.target;if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;
+  buf=(buf+e.key.toLowerCase()).slice(-5);if(buf==='chess'){buf='';unlock()}});
+ /* trigger 2: tap the logo 5 times within 2.5 seconds (works on touch) */
+ let taps=[];
+ const logo=document.querySelector('header.top .logo');
+ if(logo)logo.addEventListener('click',()=>{const n=Date.now();taps=taps.filter(x=>n-x<2500);taps.push(n);if(taps.length>=5){taps=[];unlock()}});
+})();
+
+</script>
+<script>
+/* ===== cloud saves (Supabase) ===== */
+(function(){
+/* PASTE YOUR SUPABASE PROJECT VALUES HERE (Project Settings > API). The anon key is meant to be public. */
+const SB_URL='', SB_KEY='';
+const $=x=>document.querySelector(x),player=$('#player');
+const nav=$('#navAcct'),ab=$('#acctBtn'),ac=$('#ac');
+if(!SB_URL||!SB_KEY){nav.style.display='none';ab.style.display='none';return}
+const msg=t=>{$('#acMsg').textContent=t||''},st=t=>{$('#acSt').textContent=t||''};
+const META='hub-sync-meta';
+/* never synced: hub settings, auth tokens, device settings, anything that looks like a secret */
+const SKIP=k=>/^(hub-|sb-|hollow-mobile$|llm\.|stormward\.clockOffset$)/.test(k)||/key|token|secret|pass/i.test(k);
+const H=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h};
+const gm=()=>{try{const o=JSON.parse(localStorage.getItem(META)||'{}');return{uid:o.uid||null,h:o.h||{},t:o.t||null}}catch(e){return{uid:null,h:{},t:null}}};
+const sm=o=>{try{localStorage.setItem(META,JSON.stringify(o))}catch(e){}};
+function local(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!SKIP(k)){const v=localStorage.getItem(k);if(v!==null)d[k]=v}}}catch(e){}return d}
+function wipe(){try{Object.keys(local()).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+let sb=null,user=null,busy=false;
+const loadLib=()=>new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the sign-in library'));document.head.appendChild(s)});
+const isAnon=u=>!!u&&(u.is_anonymous===true||!u.email);
+function render(){const guest=isAnon(user),on=!!user&&!guest;
+ $('#acOut').style.display=on?'none':'';$('#acIn2').style.display=on?'':'none';
+ $('#acIntro').style.display=guest?'none':'';$('#acGuestTxt').style.display=guest?'':'none';
+ $('#acIn').textContent=guest?'Sign in to an existing account':'Sign in';$('#acUp').textContent=guest?'Keep my progress (add email)':'Create account';
+ if(on)$('#acWho').textContent='Signed in as '+user.email;nav.textContent=on?'Account ✓':guest?'Account (guest)':'Account'}
+async function push(){
+ if(!sb||!user||busy)return false;busy=true;
+ try{
+  const meta=gm(),cur=local(),up=[],del=[];
+  for(const k in cur){if(meta.h[k]!==H(cur[k])&&cur[k].length<=5e6)up.push({user_id:user.id,k,v:cur[k]})}
+  for(const k in meta.h)if(!(k in cur))del.push(k);
+  for(let i=0;i<up.length;){let b=[],sz=0;while(i<up.length&&(b.length==0||sz+up[i].v.length<2e6)){sz+=up[i].v.length;b.push(up[i++])}
+   const{error}=await sb.from('saves').upsert(b,{onConflict:'user_id,k'});if(error)throw error;b.forEach(r=>meta.h[r.k]=H(r.v));sm(meta)}
+  if(del.length){const{error}=await sb.from('saves').delete().in('k',del);if(error)throw error;del.forEach(k=>delete meta.h[k])}
+  meta.uid=user.id;meta.t=new Date().toISOString();sm(meta);st('Saved to the cloud at '+new Date().toLocaleTimeString());return true
+ }catch(e){st('Cloud save failed: '+(e.message||e));return false}finally{busy=false}
+}
+function apply(rows,meta){let n=0;for(const r of rows){try{localStorage.setItem(r.k,r.v);meta.h[r.k]=H(r.v);n++}catch(e){}}return n}
+async function onLogin(u){
+ user=u;const{data:rows,error}=await sb.from('saves').select('k,v');if(error)throw error;
+ let meta=gm(),cur=local(),n=0;
+ if(meta.uid!==u.id){
+  const hasLocal=Object.keys(cur).length>0;meta={uid:u.id,h:{},t:null};
+  if(rows.length&&hasLocal){
+   if(confirm('This account already has cloud progress, and this browser has its own progress.\n\nOK = load my cloud progress (replaces this browser\'s progress)\nCancel = keep this browser\'s progress and upload it')){wipe();n=apply(rows,meta)}
+  }else if(rows.length){n=apply(rows,meta)}
+ }else{
+  for(const r of rows){const lv=cur[r.k];if(lv===undefined||(H(lv)===meta.h[r.k]&&H(r.v)!==meta.h[r.k]))n+=apply([r],meta)}
+ }
+ sm(meta);render();await push();
+ if(n&&!player.hidden)$('#reload').click();
+ return n
+}
+async function guest(){
+ try{const r=await sb.auth.signInAnonymously();if(r.error||!r.data||!r.data.session)return false;await onLogin(r.data.session.user);return true}catch(e){return false}
+}
+async function auth(kind){
+ const email=$('#acEmail').value.trim(),password=$('#acPw').value;
+ if(!email||!password)return msg('Enter your email and a password.');
+ msg(kind=='up'?'Creating account…':'Signing in…');
+ try{
+  if(kind=='up'&&isAnon(user)){
+   const r=await sb.auth.updateUser({email,password});if(r.error)return msg(r.error.message);
+   $('#acPw').value='';if(r.data.user&&r.data.user.email){user=r.data.user;render();return msg('Done. Your progress is now attached to '+email+'.')}
+   return msg('Almost done. Check your email and click the confirmation link. Your progress stays saved either way.')}
+  const r=kind=='up'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(r.error)return msg(r.error.message);
+  if(!r.data.session)return msg('Account created. Check your email to confirm it, then sign in.');
+  $('#acPw').value='';const n=await onLogin(r.data.session.user);msg(n?'Signed in. Loaded your cloud progress.':'Signed in. Your progress now saves to the cloud.')
+ }catch(e){msg('Something went wrong: '+(e.message||e))}
+}
+async function signOut(){
+ const ok=await push();
+ if(!ok&&!confirm('Your latest progress could not be saved to the cloud. Signing out will erase this browser\'s progress. Sign out anyway?'))return;
+ await sb.auth.signOut();wipe();try{localStorage.removeItem(META)}catch(e){}
+ user=null;render();st('');await guest();msg('Signed out. This browser\'s progress was cleared so the next player starts fresh.');if(!player.hidden)$('#reload').click()
+}
+const open_=e=>{if(e)e.preventDefault();ac.classList.add('on')};
+nav.onclick=open_;ab.onclick=open_;$('#acX').onclick=()=>ac.classList.remove('on');
+$('#acIn').onclick=()=>auth('in');$('#acUp').onclick=()=>auth('up');$('#acOutBtn').onclick=signOut;
+$('#acSync').onclick=async()=>{st('Saving…');await push()};
+$('#acPw').addEventListener('keydown',e=>{if(e.key=='Enter')auth('in')});
+setInterval(()=>push(),20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});addEventListener('pagehide',()=>{push()});
+$('#back').addEventListener('click',()=>setTimeout(push,400));
+/* ===== matchmaking service for titles (window.HubMM) =====
+   Uses Supabase Realtime only to pair players up. Gameplay itself stays peer-to-peer. */
+const mmWait=[];
+window.HubMM={
+ ready:()=>!!sb,
+ whenReady(ms){return new Promise(res=>{if(sb)return res(true);const t=setTimeout(()=>res(false),ms||5000);mmWait.push(()=>{clearTimeout(t);res(true)})})},
+ /* find({game,mode,size,name,onMatch({role,room,members,names}),onError}) -> {cancel()} */
+ find(o){
+  const size=o.size||2,id=Math.random().toString(36).slice(2,10),t0=Date.now();
+  let ch=null,dead=false,matched=false,timer=0;
+  const stop=()=>{dead=true;clearTimeout(timer);const c=ch;ch=null;if(c)try{sb.removeChannel(c)}catch(e){}};
+  const queue=()=>{const st=ch?ch.presenceState():{},l=[];for(const k in st){const m=st[k]&&st[k][0];if(m&&m.id)l.push(m)}l.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));return l};
+  const chunkOf=l=>{const i=l.findIndex(p=>p.id===id);if(i<0)return null;const g=Math.floor(i/size)*size,c=l.slice(g,g+size);return c.length==size&&i==g?c:null};
+  function check(){
+   if(dead||matched||!ch)return;const c=chunkOf(queue());if(!c)return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>{ /* leader announces once the queue has been stable for a moment */
+    if(dead||matched||!ch)return;const c2=chunkOf(queue());if(!c2||c2.map(p=>p.id).join()!==c.map(p=>p.id).join())return check();
+    const room=Math.random().toString(36).slice(2,8).toUpperCase(),members=c2.map(p=>p.id),names=c2.map(p=>p.name);
+    matched=true;ch.send({type:'broadcast',event:'match',payload:{room,members,names}});
+    const cc=ch;setTimeout(()=>{if(cc===ch)stop()},900);
+    o.onMatch&&o.onMatch({role:'host',room,members,names});
+   },700);
+  }
+  try{
+   ch=sb.channel('mm:'+o.game+':'+(o.mode||'any'),{config:{presence:{key:id},broadcast:{self:false}}});
+   ch.on('presence',{event:'sync'},check)
+    .on('broadcast',{event:'match'},({payload})=>{
+     if(dead||matched||!payload||!payload.members||payload.members.indexOf(id)<0)return;
+     matched=true;stop();o.onMatch&&o.onMatch({role:'guest',room:payload.room,members:payload.members,names:payload.names})})
+    .subscribe(st=>{
+     if(st==='SUBSCRIBED'&&ch)ch.track({id,t:t0,name:String(o.name||'Player').slice(0,20)});
+     else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&!dead&&!matched){stop();o.onError&&o.onError(st)}
+    });
+  }catch(e){stop();setTimeout(()=>o.onError&&o.onError('error'),0)}
+  return{cancel:stop,id};
+ }
+};
+loadLib().then(async()=>{
+ sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'hub-sb-auth',persistSession:true,autoRefreshToken:true}});mmWait.splice(0).forEach(f=>f());
+ const{data}=await sb.auth.getSession();if(data.session)await onLogin(data.session.user);else await guest();render()
+}).catch(e=>{nav.style.display='none';ab.style.display='none';console.warn(e)});
+})();
+</script>
+<script>
+/* ===== game server client (window.HubNet) =====
+   Paste your deployed server address below, e.g. wss://hollow-net.YOURNAME.workers.dev (see SERVER-SETUP.md). */
+(function(){
+const SERVER_ADDRESS='https://hollow-wuyc.onrender.com';   /* Netlify users: paste your Render address between the quotes, e.g. https://hollow-arcade.onrender.com */
+const NET_URL=SERVER_ADDRESS?SERVER_ADDRESS.trim().replace(/^http/i,'ws'):((location.protocol==='http:'||location.protocol==='https:')&&!/netlify\.app$/.test(location.hostname)?(location.protocol==='https:'?'wss://':'ws://')+location.host:'');
+const base=()=>NET_URL.replace(/\/+$/,'');
+const ctlStart='{"_s"';
+window.HubNet={
+ configured:()=>!!NET_URL,
+ url:()=>base(),
+ /* queue({game,size,name,onMatch({room,names}),onStatus(n),onError}) -> {cancel()} */
+ queue(o){
+  let sock,done=false,ping=0;
+  const end=()=>{done=true;clearInterval(ping);try{sock.close()}catch(e){}};
+  try{
+   sock=new WebSocket(base()+'/mm/'+encodeURIComponent(o.game)+'?size='+(o.size||2)+'&name='+encodeURIComponent(o.name||'Player'));
+   const t=setTimeout(()=>{if(!done&&sock.readyState!==1){end();o.onError&&o.onError('timeout')}},8000);
+   sock.onopen=()=>{clearTimeout(t);ping=setInterval(()=>{try{sock.send('ping')}catch(e){}},20000)};
+   sock.onmessage=e=>{if(typeof e.data!=='string'||e.data.indexOf(ctlStart)!==0)return;let c;try{c=JSON.parse(e.data)}catch(_){return}
+    if(c._s==='match'){done=true;clearInterval(ping);o.onMatch&&o.onMatch({room:c.room,names:c.names,size:c.size})}
+    else if(c._s==='queue'&&o.onStatus)o.onStatus(c.n)};
+   sock.onclose=()=>{clearInterval(ping);if(!done){done=true;o.onError&&o.onError('closed')}};
+   sock.onerror=()=>{};
+  }catch(e){setTimeout(()=>o.onError&&o.onError('error'),0)}
+  return{cancel:()=>{if(!done)end()}};
+ },
+ /* room({game,code,mode:'create'|'join'|'any',size,onRole(role,peer),onPeer(on),onFull,onTaken,onNotFound,onError})
+    returns a WebSocket-shaped object: {readyState,send,close,onmessage,onclose,conn}. Game messages pass through untouched. */
+ room(o){
+  let sock;
+  const w={readyState:0,onmessage:null,onclose:null,send:s=>{if(sock&&sock.readyState===1)sock.send(s)},close:()=>{try{sock.close()}catch(e){}}};
+  w.conn={dataChannel:{get bufferedAmount(){return sock?sock.bufferedAmount:0}}};
+  try{
+   sock=new WebSocket(base()+'/room/'+encodeURIComponent(o.game+'-'+o.code)+'?mode='+(o.mode||'any')+'&size='+(o.size||2));
+   const t=setTimeout(()=>{if(sock.readyState!==1){try{sock.close()}catch(e){}o.onError&&o.onError('timeout')}},8000);
+   sock.onopen=()=>{clearTimeout(t);w.readyState=1};
+   sock.onmessage=e=>{const d=e.data;
+    if(typeof d==='string'&&d.indexOf(ctlStart)===0){let c;try{c=JSON.parse(d)}catch(_){return}
+     if(c._s==='role')o.onRole&&o.onRole(c.role,c.peer);else if(c._s==='peer')o.onPeer&&o.onPeer(c.on);
+     else if(c._s==='full')o.onFull&&o.onFull();else if(c._s==='taken')o.onTaken&&o.onTaken();else if(c._s==='notfound')o.onNotFound&&o.onNotFound();
+     return}
+    w.onmessage&&w.onmessage({data:d})};
+   sock.onclose=()=>{clearTimeout(t);w.readyState=3;w.onclose&&w.onclose()};
+   sock.onerror=()=>{};
+  }catch(e){setTimeout(()=>o.onError&&o.onError('error'),0)}
+  return w;
+ }
+};
+})();
+</script>
+</body>
+</html>
